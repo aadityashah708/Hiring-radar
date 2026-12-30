@@ -1,0 +1,10 @@
+{
+  "fetchIntervalMinutes": 15,
+  "retentionDays": 7,
+  "minScore": 35,
+  "enabledCategories": ["AI & ML", "Frontend", "Backend", "Full Stack", "Mobile", "DevOps", "Other Tech"],
+  "enabledSources": ["hackernews"],
+  "maxResultsPerFetch": 200,
+  "workerEnabled": true,
+  "targetLocations": ["cuba", "cambodia", "golden triangle"]
+}
