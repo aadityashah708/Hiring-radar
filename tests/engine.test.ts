@@ -72,7 +72,7 @@ describe("worker", () => {
   const bad = { name: "bad", minIntervalMs: 0, fetch: async () => { throw new Error("boom"); } };
   it("successful fetch + source failure does not crash the cycle", async () => {
     const db = openDb(":memory:");
-    await runCycle(db, [bad, ok], S);
+    await runCycle(db, [bad, ok], S, new Map(), now);
     expect(db.prepare("SELECT status FROM sources WHERE source_name='bad'").get()).toEqual({ status: "error" });
     expect(db.prepare("SELECT posts_found f, posts_accepted a, posts_rejected r FROM fetch_logs ORDER BY id DESC LIMIT 1").get()).toEqual({ f: 2, a: 1, r: 1 });
   });

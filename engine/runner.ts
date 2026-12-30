@@ -16,7 +16,7 @@ export async function withRetry<T>(fn: () => Promise<T>, tries: number, delayMs:
 
 export function guarded<T>(fn: () => Promise<T>) { let running = false; return async () => { if (running) return null; running = true; try { return await fn(); } finally { running = false; } }; }
 
-export async function runCycle(db: DB, adapters: SourceAdapter[], cfg: Settings, lastRun = new Map<string, number>()) {
+export async function runCycle(db: DB, adapters: SourceAdapter[], cfg: Settings, lastRun = new Map<string, number>(), now = Date.now()) {
   for (const a of adapters) {
     const src = ensureSource(db, a.name);
     if (!src.enabled || Date.now() - (lastRun.get(a.name) ?? 0) < a.minIntervalMs) continue;
@@ -27,7 +27,7 @@ export async function runCycle(db: DB, adapters: SourceAdapter[], cfg: Settings,
       const posts = await withRetry(() => a.fetch(cfg.maxResultsPerFetch), cfg.retries, cfg.retryDelayMs);
       found = posts.length;
       for (const p of posts) {
-        try { processPost(db, src.id, p, cfg).status === "accepted" ? acc++ : rej++; } catch (e) { errors.push(`${p.postId}: ${(e as Error).message}`); }
+        try { processPost(db, src.id, p, cfg, now).status === "accepted" ? acc++ : rej++; } catch (e) { errors.push(`${p.postId}: ${(e as Error).message}`); }
       }
       db.prepare("UPDATE sources SET last_successful_fetch=?, last_error=NULL, status='ok' WHERE id=?").run(new Date().toISOString(), src.id);
     } catch (e) {
